@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-TL Ranking Resolver - Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .btn-primary {
+            @apply bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors;
+        }
+        .btn-secondary {
+            @apply bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2 px-4 rounded-lg transition-colors;
+        }
+        .card {
+            @apply bg-white rounded-lg shadow-md border border-gray-200 p-6;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen">
+        <header class="bg-white shadow-sm border-b border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-4">
+                    <div class="flex items-center">
+                        <h1 class="text-2xl font-bold text-gray-900">
+                            Multi-TL Ranking Resolver
+                        </h1>
+                        <span class="ml-3 text-sm text-gray-500">
+                            Turn multiple TL ranked lists into one conflict-free ranking
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="space-y-6">
+                <!-- Header -->
+                <div class="flex items-center gap-2">
+                    <h2 class="text-xl font-semibold text-gray-900">Team-Lead Ranked Lists</h2>
+                    <div class="relative group">
+                        <span class="text-gray-400 cursor-help">ℹ</span>
+                        <div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 text-white text-sm rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
+                            Upload CSV or paste text with format: TL-ID,Employee-ID,Rank
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Import Section -->
+                <div class="card">
+                    <div class="flex gap-4 mb-4">
+                        <button class="btn-secondary flex items-center gap-2">
+                            📁 Upload CSV
+                        </button>
+                        <button class="btn-secondary flex items-center gap-2" onclick="loadSample()">
+                            📄 Load Sample
+                        </button>
+                    </div>
+                    
+                    <textarea
+                        id="importText"
+                        placeholder="Paste your data here in format: TL-ID,Employee-ID,Rank&#10;Example:&#10;TL-1,Alice,1&#10;TL-1,Bob,2&#10;TL-2,Bob,1&#10;TL-2,David,2"
+                        class="w-full h-32 p-3 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    ></textarea>
+                    
+                    <div class="mt-4 flex gap-2">
+                        <button class="btn-primary" onclick="importData()">
+                            Import Data
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sample Data Display -->
+                <div class="card" id="sampleData" style="display: none;">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Team-Lead Clusters</h3>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="border-b border-gray-200">
+                                    <th class="text-left py-2 px-3 font-medium text-gray-700">Employee ID</th>
+                                    <th class="text-center py-2 px-3 font-medium text-gray-700">TL-1</th>
+                                    <th class="text-center py-2 px-3 font-medium text-gray-700">TL-2</th>
+                                    <th class="text-center py-2 px-3 font-medium text-gray-700">TL-3</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-gray-100">
+                                    <td class="py-2 px-3 font-medium text-gray-900">Alice</td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">1</span>
+                                    </td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="text-gray-400">-</span>
+                                    </td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">1</span>
+                                    </td>
+                                </tr>
+                                <tr class="border-b border-gray-100">
+                                    <td class="py-2 px-3 font-medium text-gray-900">Bob</td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">2</span>
+                                    </td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">1</span>
+                                    </td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="text-gray-400">-</span>
+                                    </td>
+                                </tr>
+                                <tr class="border-b border-gray-100">
+                                    <td class="py-2 px-3 font-medium text-gray-900">Charlie</td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">3</span>
+                                    </td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="text-gray-400">-</span>
+                                    </td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">2</span>
+                                    </td>
+                                </tr>
+                                <tr class="border-b border-gray-100">
+                                    <td class="py-2 px-3 font-medium text-gray-900">David</td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="text-gray-400">-</span>
+                                    </td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">2</span>
+                                    </td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="text-gray-400">-</span>
+                                    </td>
+                                </tr>
+                                <tr class="border-b border-gray-100">
+                                    <td class="py-2 px-3 font-medium text-gray-900">Eve</td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="text-gray-400">-</span>
+                                    </td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">3</span>
+                                    </td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="text-gray-400">-</span>
+                                    </td>
+                                </tr>
+                                <tr class="border-b border-gray-100">
+                                    <td class="py-2 px-3 font-medium text-gray-900">Frank</td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="text-gray-400">-</span>
+                                    </td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="text-gray-400">-</span>
+                                    </td>
+                                    <td class="text-center py-2 px-3">
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">3</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Stats Ribbon -->
+                <div class="flex gap-6 p-4 bg-white rounded-lg border border-gray-200" id="stats" style="display: none;">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-gray-900">3</div>
+                        <div class="text-sm text-gray-500">Team Leads</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-gray-900">6</div>
+                        <div class="text-sm text-gray-500">Unique Employees</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-yellow-600">3</div>
+                        <div class="text-sm text-gray-500">Duplicates</div>
+                    </div>
+                </div>
+
+                <!-- Actions Bar -->
+                <div class="flex gap-4" id="actions" style="display: none;">
+                    <button class="btn-primary flex items-center gap-2" onclick="showNextScreen()">
+                        📥 Merge & Deduplicate
+                    </button>
+                    <button class="btn-secondary" onclick="reset()">
+                        Reset
+                    </button>
+                </div>
+
+                <!-- Navigation Demo -->
+                <div class="card" id="navigation" style="display: none;">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Application Screens</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="font-medium text-gray-900 mb-2">Screen 1</h4>
+                            <p class="text-sm text-gray-600">Team-Lead Ranked Lists</p>
+                            <p class="text-xs text-gray-500 mt-1">Import and visualize TL rankings</p>
+                        </div>
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="font-medium text-gray-900 mb-2">Screen 2</h4>
+                            <p class="text-sm text-gray-600">Dedup Review</p>
+                            <p class="text-xs text-gray-500 mt-1">Review duplicate resolution</p>
+                        </div>
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="font-medium text-gray-900 mb-2">Screen 3</h4>
+                            <p class="text-sm text-gray-600">Merge Progress</p>
+                            <p class="text-xs text-gray-500 mt-1">Live merge tree visualization</p>
+                        </div>
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="font-medium text-gray-900 mb-2">Screen 4</h4>
+                            <p class="text-sm text-gray-600">Final Ranking</p>
+                            <p class="text-xs text-gray-500 mt-1">Results and audit trail</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function loadSample() {
+            const sampleData = `TL-1,Alice,1
+TL-1,Bob,2
+TL-1,Charlie,3
+TL-2,Bob,1
+TL-2,David,2
+TL-2,Eve,3
+TL-3,Alice,1
+TL-3,Charlie,2
+TL-3,Frank,3`;
+            
+            document.getElementById('importText').value = sampleData;
+            document.getElementById('sampleData').style.display = 'block';
+            document.getElementById('stats').style.display = 'flex';
+            document.getElementById('actions').style.display = 'flex';
+            document.getElementById('navigation').style.display = 'block';
+        }
+
+        function importData() {
+            const text = document.getElementById('importText').value;
+            if (text.trim()) {
+                document.getElementById('sampleData').style.display = 'block';
+                document.getElementById('stats').style.display = 'flex';
+                document.getElementById('actions').style.display = 'flex';
+                document.getElementById('navigation').style.display = 'block';
+            }
+        }
+
+        function showNextScreen() {
+            alert('This would navigate to the Dedup Review screen in the full application.');
+        }
+
+        function reset() {
+            document.getElementById('importText').value = '';
+            document.getElementById('sampleData').style.display = 'none';
+            document.getElementById('stats').style.display = 'none';
+            document.getElementById('actions').style.display = 'none';
+            document.getElementById('navigation').style.display = 'none';
+        }
+    </script>
+</body>
+</html> 
